@@ -100,7 +100,7 @@ def job_store(tmp_path):
 def uncertain_job(store):
     def interrupted():
         raise KeyboardInterrupt()
-    job = store.register_task(tool_name='start_vm', summary='start', node='pve', upid='UPID:pve:old', retry_factory=interrupted)
+    job = store.register_task(tool_name='start_vm', summary='start', node='pve', upid='UPID:pve:1:2:3:qmstart:100:operator@pam:', metadata={'vmid': '100'}, retry_factory=interrupted)
     store.poll_job(job['job_id'])
     with pytest.raises(KeyboardInterrupt):
         store.retry_job(job['job_id'])
@@ -109,10 +109,14 @@ def uncertain_job(store):
 
 def test_reconciliation_attaches_verified_task_without_resubmission(job_store):
     identifier = uncertain_job(job_store)
-    result = job_store.reconcile_job(identifier, upid='UPID:pve:new')
+    receipt = 'UPID:pve:1:2:4:qmstart:100:operator@pam:'
+    job_store.proxmox.nodes.return_value.tasks.return_value.status.get.return_value = {
+        'upid': receipt, 'node': 'pve', 'type': 'qmstart', 'id': '100',
+        'user': 'operator@pam', 'starttime': 4, 'status': 'running'}
+    result = job_store.reconcile_job(identifier, upid=receipt)
     assert result['status'] == 'running'
-    assert result['upid'] == 'UPID:pve:new'
-    assert result['previous_upids'] == ['UPID:pve:old']
+    assert result['upid'] == receipt
+    assert result['previous_upids'] == ['UPID:pve:1:2:3:qmstart:100:operator@pam:']
     assert result['audit_log'][-1]['event'] == 'retry_reconciled'
 
 
@@ -126,7 +130,7 @@ def test_reconciliation_can_confirm_no_submission(job_store):
 @pytest.mark.parametrize('kwargs', [{}, {'upid': 'UPID:pve:new', 'confirmed_not_submitted': True}, {'upid': 'UPID:other:new'}])
 def test_reconciliation_rejects_missing_ambiguous_or_wrong_node_evidence(job_store, kwargs):
     identifier = uncertain_job(job_store)
-    with pytest.raises(ValueError):
+    with pytest.raises((ValueError, JobConflictError)):
         job_store.reconcile_job(identifier, **kwargs)
     assert job_store.get_job(identifier)['status'] == 'needs_reconciliation'
 

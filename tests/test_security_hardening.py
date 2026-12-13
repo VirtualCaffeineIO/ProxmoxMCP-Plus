@@ -21,6 +21,7 @@ from proxmox_mcp.services.builtin_tool_plugins import (
     VMToolsPlugin,
 )
 from proxmox_mcp.services.tool_catalog import BUILTIN_TOOL_NAMES
+from proxmox_mcp.services.inspection_plugin import InspectionToolsPlugin
 from proxmox_mcp.services.tool_registry import ToolExposurePolicy, ToolRegistry
 from proxmox_mcp.tools.base import ProxmoxTool
 from proxmox_mcp.tools.console.container_manager import ContainerConsoleManager
@@ -60,6 +61,7 @@ def test_manifest_declares_all_registered_tools():
     )
     for plugin in (
         CoreToolsPlugin(),
+        InspectionToolsPlugin(),
         JobsToolsPlugin(),
         VMToolsPlugin(),
         ContainerToolsPlugin(),

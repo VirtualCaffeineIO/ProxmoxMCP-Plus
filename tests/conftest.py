@@ -22,6 +22,13 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 
+@pytest.fixture(autouse=True)
+def fictional_management_guest_policy(monkeypatch):
+    """Unit tests use fictional identities, never deployment resource identifiers."""
+    monkeypatch.setenv("VCIO_PROTECTED_GUEST_IDS", "987654321")
+    monkeypatch.setenv("VCIO_PROTECTED_GUEST_NAMES", "management-mcp")
+
+
 async def _reset_oauth_tables(database_url):
     conn = await asyncpg.connect(database_url)
     try:

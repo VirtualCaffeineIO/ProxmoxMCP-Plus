@@ -6,6 +6,7 @@ import json
 from typing import Any, List, Optional
 
 from mcp.types import TextContent as Content
+from proxmox_mcp.services.job_recovery import plan_recovery
 
 
 class JobsTools:
@@ -39,5 +40,10 @@ class JobsTools:
     def retry_job(self, job_id: str) -> List[Content]:
         return self._json(self.job_store.retry_job(job_id))
 
+    def plan_job_recovery(self, job_id: str, candidate_upid: str | None = None) -> List[Content]:
+        return self._json(plan_recovery(self.job_store.proxmox, self.job_store.get_job(job_id), candidate_upid))
+
     def reconcile_job(self, job_id: str, upid: str | None = None, confirmed_not_submitted: bool = False) -> List[Content]:
+        if confirmed_not_submitted:
+            raise ValueError("No-submission attestation requires an independent operator channel; MCP cannot assert it")
         return self._json(self.job_store.reconcile_job(job_id, upid=upid, confirmed_not_submitted=confirmed_not_submitted))

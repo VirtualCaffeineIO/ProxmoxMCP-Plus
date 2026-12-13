@@ -148,7 +148,9 @@ def test_submission_timeout_requires_reconciliation_and_summary_preserves_histor
         assert store.get_job(job['job_id'])['status'] == 'needs_reconciliation'
         with pytest.raises(JobConflictError):
             store.retry_job(job['job_id'])
-        payload = json.loads(JobsTools(store).reconcile_job(job['job_id'], confirmed_not_submitted=True)[0].text)
+        with pytest.raises(ValueError, match='independent operator'):
+            JobsTools(store).reconcile_job(job['job_id'], confirmed_not_submitted=True)
+        payload = store.reconcile_job(job['job_id'], confirmed_not_submitted=True)
         assert payload['status'] == 'failed'
         assert [e['event'] for e in store.get_audit(job['job_id'])] == ['created', 'polled', 'retry_started', 'retry_interrupted', 'retry_reconciled']
 

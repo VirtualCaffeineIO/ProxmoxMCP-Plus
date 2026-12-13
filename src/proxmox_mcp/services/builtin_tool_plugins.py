@@ -197,7 +197,12 @@ class CoreToolsPlugin(RegistryPluginBase):
 
 class JobsToolsPlugin(RegistryPluginBase):
     def register(self, server: Any) -> None:
-        @server.tool_registry.tool(description="Reconcile an interrupted retry after verifying its remote task or confirming that no task was submitted. Never submits a new operation.")
+        @server.tool_registry.tool(description="Read-only job recovery evidence: verify stored/candidate task identity and remote status without retrying, attaching or approving an operation. Unknown outcomes require investigation.")
+        def plan_job_recovery(job_id: str, candidate_upid: str | None = None, target: str | None = None) -> Any:
+            return self._wrap_sync(server, "plan_job_recovery", lambda ts: ts.jobs_tools.plan_job_recovery)(
+                job_id=job_id, candidate_upid=candidate_upid, target=target)
+
+        @server.tool_registry.tool(description="Reconcile an interrupted retry only after verifying a distinct remote task receipt. Never submits a new operation. The legacy confirmed_not_submitted flag is rejected through MCP; no-submission attestation requires an independent operator channel.")
         def reconcile_job(job_id: str, upid: str | None = None, confirmed_not_submitted: bool = False,
                           approval_token: str | None = None, target: str | None = None) -> Any:
             return self._wrap_sync(server, "reconcile_job", lambda ts: ts.jobs_tools.reconcile_job)(

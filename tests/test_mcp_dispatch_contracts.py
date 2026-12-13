@@ -33,6 +33,7 @@ def server(tmp_path):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('tool, arguments, service, method', [
+    ('plan_job_recovery', {'job_id': 'job'}, 'jobs_tools', 'plan_job_recovery'),
     ('reconcile_job', {'job_id': 'job', 'confirmed_not_submitted': True}, 'jobs_tools', 'reconcile_job'),
     ('get_job', {'job_id': 'job', 'refresh': True}, 'jobs_tools', 'get_job'),
     ('cancel_job', {'job_id': 'job'}, 'jobs_tools', 'cancel_job'),
