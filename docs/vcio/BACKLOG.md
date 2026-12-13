@@ -50,5 +50,6 @@ Every gap has one primary classification: missing MCP tool, insufficient API per
 | VCIO-044 | P2 | approval: Protected backup/snapshot/dataset deletion uses distinct approval scopes | missing MCP tool | backlog |
 | VCIO-045 | P2 | delivery: Private deployed-source overlays and release promotion | configuration restriction | backlog |
 | VCIO-046 | P2 | delivery: CI compatibility and secret scanning for a permanent fork | missing MCP tool | backlog |
+| VCIO-047 | P0 | dependencies: Scheduled backup selection resolver and positive pool membership | missing MCP tool | candidate implemented; not deployed; nested pools and unsupported tag selectors remain unknown |
 
 Full endpoint/transport, privilege and acceptance details are in [BACKLOG.json](BACKLOG.json). No pending gap is silently classified as an API permission failure without evidence.

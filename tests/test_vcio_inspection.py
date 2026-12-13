@@ -154,5 +154,8 @@ def test_new_tools_preserve_explicit_target_dispatch():
     plugin.register(SimpleNamespace(tool_registry=SimpleNamespace(tool=register)))
     assert registered["get_guest_details"]("one", "100", "qemu", "target-a") == {
         "node": "one", "vmid": "100", "vm_type": "qemu", "target": "target-a"}
-    assert len(registered) == 7
+    assert len(registered) == 8
     assert plugin._wrap_sync.call_args.args[1] == "get_guest_details"
+    assert registered["get_guest_backup_dependencies"]("one", "100", "lxc", "target-b") == {
+        "node": "one", "vmid": "100", "vm_type": "lxc", "target": "target-b"}
+    assert plugin._wrap_sync.call_args.args[1] == "get_guest_backup_dependencies"

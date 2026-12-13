@@ -504,5 +504,16 @@
     "minimum_privilege_or_scope": "GitHub repository permissions; no production API secrets in CI",
     "acceptance": "Never enable automatic production release on an upstream tag; require explicit fork promotion",
     "status": "backlog"
+  },
+  {
+    "id": "VCIO-047",
+    "priority": "P0",
+    "area": "dependencies",
+    "gap": "Resolve scheduled backup guest selection before deletion preflight",
+    "classification": "missing MCP tool",
+    "preferred_transport_or_endpoint": "GET /cluster/backup; GET /pools/{pool}; GET guest status/current",
+    "minimum_privilege_or_scope": "Sys.Audit at /; Pool.Audit at selected pool; VM.Audit at selected guest; verify installed API requirements",
+    "acceptance": "Explicit/all/exclude/node selectors and positive pool membership; preserve disabled jobs; protected guests rejected; unknown evidence never permits deletion",
+    "status": "candidate implemented; not deployed; nested pools and unsupported tag selectors remain unknown"
   }
 ]

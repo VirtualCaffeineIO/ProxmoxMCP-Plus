@@ -9,6 +9,7 @@ from mcp.types import TextContent
 from proxmox_mcp.security.resources import validate_guest_id, validate_segment
 from proxmox_mcp.security.protected_resources import enforce_protected_resources
 from proxmox_mcp.tools.base import ProxmoxTool
+from proxmox_mcp.tools.backup_selection import selection
 
 
 def protect_guest(node: str, vmid: str, kind: str) -> None:
@@ -112,6 +113,50 @@ class InspectionTools(ProxmoxTool):
         report["complete"] = all(report[k]["ok"] for k in ("ha", "replication", "backup_jobs", "pools"))
         return self._json_fmt(report)
 
+    def get_guest_backup_dependencies(self, node: str, vmid: str, vm_type: str = "qemu") -> list:
+        """Resolve visible schedule selectors without inspecting other guest configs."""
+        protect_guest(node, vmid, vm_type)
+        guest_status = self._read(getattr(self.proxmox.nodes(node), vm_type)(vmid).status.current.get, dict)
+        jobs = self._read(self.proxmox.cluster.backup.get, list)
+        results: list[dict[str, Any]] = []
+        pools: dict[str, Any] = {}
+        unknowns = []
+        if not guest_status["ok"] or not guest_status.get("data", {}).get("status"):
+            unknowns.append("Guest identity/status could not be verified at the requested node")
+        if not jobs["ok"]:
+            unknowns.append("Scheduled backup inventory unavailable")
+        for job in jobs.get("data", [])[:1000]:
+            result = selection(job, node, vmid)
+            pool = job.get("pool")
+            if result["reason"] == "pool_membership_unverified" and isinstance(pool, str):
+                try:
+                    validate_segment(pool)
+                    if pool not in pools:
+                        pools[pool] = self._read(self.proxmox.pools(pool).get, dict)
+                    members = pools[pool].get("data", {}).get("members")
+                    if pools[pool]["ok"] and isinstance(members, list):
+                        if any(isinstance(m, dict) and str(m.get("vmid")) == vmid
+                               and m.get("type") == vm_type and m.get("node") == node for m in members):
+                            result = selection(job, node, vmid, pool_match=True)
+                except ValueError:
+                    pass  # Nested/unsupported pool identifiers remain unknown, never interpolated.
+            if not guest_status["ok"] or not guest_status.get("data", {}).get("status"):
+                result["included"] = None
+                result["reason"] = "guest_identity_unverified"
+            if result["included"] is None:
+                unknowns.append("One or more backup selections could not be resolved")
+            # Do not expose arbitrary job fields (hooks, notification addresses, etc.).
+            results.append({"job_id": job.get("id"), **result})
+        if len(jobs.get("data", [])) > 1000:
+            unknowns.append("Backup inspection bound reached")
+        return self._json_fmt({"node": node, "vmid": vmid, "vm_type": vm_type,
+                               "jobs": results, "inventory": {k: v for k, v in jobs.items() if k != "data"},
+                               "pool_reads": {k: {f: v for f, v in r.items() if f != "data"} for k, r in pools.items()},
+                               "selection_resolution_complete": not unknowns,
+                               "complete": False, "unknowns": unknowns,
+                               "coverage_note": "Visible scheduled jobs only; filtered pool absence and external dependencies are not proven absent",
+                               "deletion_authorized": False})
+
     def inspect_storage_references(self, node: str, storage: str) -> list:
         """Candidate detection only: incomplete/hidden references never mean orphan."""
         validate_segment(node)
@@ -180,6 +225,7 @@ class InspectionTools(ProxmoxTool):
         protect_guest(node, vmid, vm_type)
         details = json.loads(self.get_guest_details(node, vmid, vm_type)[0].text)
         dependencies = json.loads(self.get_dependency_inventory()[0].text)
+        backup_dependencies = json.loads(self.get_guest_backup_dependencies(node, vmid, vm_type)[0].text)
         blockers, unknowns = [], []
         if not details["complete"]:
             blockers.append("Guest detail evidence is incomplete")
@@ -225,12 +271,15 @@ class InspectionTools(ProxmoxTool):
         for row in dependencies.get("replication", {}).get("data", []):
             if str(row.get("guest", row.get("vmid", ""))) == vmid or str(row.get("id", "")).split("-", 1)[0] == vmid:
                 blockers.append("Guest has a replication job")
-        unknowns.extend(["Scheduled backup pool/tag/all selections require explicit resolution",
-                         "Permission-filtered inventories cannot establish complete dependency absence",
+        for job in backup_dependencies["jobs"]:
+            if job["included"] is True:
+                blockers.append("Guest is selected by a scheduled backup job (including disabled jobs)")
+        unknowns.extend(backup_dependencies["unknowns"])
+        unknowns.extend(["Permission-filtered inventories cannot establish complete dependency absence",
                          "Application dependencies and a replacement guest must be verified separately",
                          "ZFS physical allocation, clones, holds and reclaimability require narrow backend inspection"])
         return self._json_fmt({"node": node, "vmid": vmid, "vm_type": vm_type,
-                               "guest": details, "dependencies": dependencies, "volumes": volumes,
+                               "guest": details, "dependencies": dependencies, "backup_dependencies": backup_dependencies, "volumes": volumes,
                                "storage": storage_reports, "blockers": sorted(set(blockers)),
                                "unknowns": sorted(set(unknowns)), "safe_to_delete": False,
                                "deletion_authorized": False, "physical_reclaimable_bytes": None,

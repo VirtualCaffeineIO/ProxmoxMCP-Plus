@@ -395,6 +395,10 @@
             "description": "Read visible current, pending and snapshot disk references. Lists unverified orphan candidates only; never authorizes deletion."
         },
         {
+            "name": "get_guest_backup_dependencies",
+            "description": "Read scheduled backup selections for a guest, including explicit IDs, all/exclude, node filters and visible pool membership. Unknown evidence never permits deletion."
+        },
+        {
             "name": "preflight_guest_deletion",
             "description": "Read-only VM/LXC deletion evidence: stopped/protection state, disks, visible references and dependencies. Fails closed on unknown dependencies and never approves deletion."
         }

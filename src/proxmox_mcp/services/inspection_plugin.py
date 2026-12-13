@@ -5,6 +5,10 @@ from .tool_wrappers import RegistryPluginBase
 
 class InspectionToolsPlugin(RegistryPluginBase):
     def register(self, server: Any) -> None:
+        @server.tool_registry.tool(description="Read scheduled backup selections for one guest, resolving explicit IDs, all/exclude, node filters and visible pool membership. Unknown or filtered evidence never permits deletion.")
+        def get_guest_backup_dependencies(node: str, vmid: str, vm_type: Literal["qemu", "lxc"] = "qemu", target: str | None = None) -> Any:
+            return self._wrap_sync(server, "get_guest_backup_dependencies", lambda ts: ts.inspection_tools.get_guest_backup_dependencies)(node=node, vmid=vmid, vm_type=vm_type, target=target)
+
         @server.tool_registry.tool(description="Read API endpoint version and node status without executing host commands.")
         def get_host_capabilities(node: str, target: str | None = None) -> Any:
             return self._wrap_sync(server, "get_host_capabilities", lambda ts: ts.inspection_tools.get_host_capabilities)(node=node, target=target)

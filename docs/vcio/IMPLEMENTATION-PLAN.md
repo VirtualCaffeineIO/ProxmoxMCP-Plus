@@ -2,7 +2,7 @@
 
 ## Delivered in this candidate
 
-Seven additive read-only MCP tools: get_host_capabilities, get_effective_permissions, get_guest_details, list_storage_volumes, get_dependency_inventory, inspect_storage_references and preflight_guest_deletion. They use target-aware wrappers and read-only annotations, retain client permissions, redact secret-bearing configuration fields and distinguish missing evidence from empty results. Existing authentication/TLS/SSH/command/deletion-token configuration is not rewritten.
+Eight additive read-only MCP tools: get_host_capabilities, get_effective_permissions, get_guest_details, list_storage_volumes, get_dependency_inventory, inspect_storage_references, preflight_guest_deletion and get_guest_backup_dependencies. They use target-aware wrappers and read-only annotations, retain client permissions, redact secret-bearing configuration fields and distinguish missing evidence from empty results. Existing authentication/TLS/SSH/command/deletion-token configuration is not rewritten.
 
 A runtime-configured management-resource guard rejects protected guest IDs/names, ambiguous all/wildcard selectors and protected persisted retry metadata/recipes. Production identifiers are not source constants. The private deployment must supply both VCIO_PROTECTED_GUEST_IDS and VCIO_PROTECTED_GUEST_NAMES; if missing or malformed, targeted guest administration fails closed. Configured IDs are conservatively protected across target aliases. This is a documented fork behavior change: preserve existing deployment protections and map private identifiers through the operator-controlled runtime configuration. Protected guests are not fetched during nested reference inspection. This does not replace host-side wrappers or port an unseen deployment customization automatically.
 
@@ -16,7 +16,7 @@ Exit: reviewed source overlay, canonical target identities, tested protected man
 
 ## Phase 1 — native read-only inspection
 
-Review/merge the seven additive tools and tests. Explicitly add only their names to the deployment's client/tool allowlists where needed; this is a review item, not a change the agent applied. Package a pinned canary image through the operator's existing deployment process. The agent must not administer protected management guest to install it.
+Review/merge the eight additive tools and tests. Explicitly add only their names to the deployment's client/tool allowlists where needed; this is a review item, not a change the agent applied. Package a pinned canary image through the operator's existing deployment process. The agent must not administer protected management guest to install it.
 
 Run authenticated read-only tests against each target: exact version, effective privileges at node/managed guest/storage/pool/mapping/SDN paths, current/pending/snapshot evidence and dependency endpoint support. A 403 is a permission finding, while 404/501 needs endpoint/resource/version diagnosis. Do not silently fall back to host execution on 403. Capture no secret values in CI or artifacts. Keep current workflows operational while testing.
 
@@ -24,7 +24,7 @@ Exit: per-target version/capability/permission matrix and read-only reference re
 
 ## Phase 2 — complete evidence and per-operation approval
 
-Resolve backup all/pool/tag/exclusion selections, expand pool membership, verify backend GUID/export identities and add bounded graph caching. Add typed host ZFS/hardware inspection only where native endpoints lack necessary data; operator installs and validates any root-owned helper, preserving existing keys and wrapper restrictions. Treat protected/hidden guests and external application dependencies as unresolved unless supplied through an explicit trusted evidence channel.
+The candidate now resolves explicit backup guest lists, all/exclude selections, node filters and positive pool membership through native GET requests. Finish unsupported tag/nested-pool selection handling only after capability validation; filtered or absent pool evidence remains unknown. Verify backend GUID/export identities and add bounded graph caching. Add typed host ZFS/hardware inspection only where native endpoints lack necessary data; operator installs and validates any root-owned helper, preserving existing keys and wrapper restrictions. Treat protected/hidden guests and external application dependencies as unresolved unless supplied through an explicit trusted evidence channel.
 
 Integrate the independently authenticated approval broker. Scope every request to the exact preflight plan and authenticated caller. Do not let the agent approve itself, read the static approval token or reuse approvals after expiry/consumption/config change. Preserve mandatory VM/LXC deletion authorization while migrating: the new component is additive until a separately reviewed transition proves equivalent or stronger protection. Recheck fresh plan and resource identity immediately before submission; document native API TOCTOU limits and reject concurrent config changes when possible.
 

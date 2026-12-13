@@ -13,7 +13,7 @@ def _log_safe(value: object, max_length: int = 200) -> str:
 _READ_ONLY_TOOLS = {
     "get_host_capabilities", "get_effective_permissions", "get_guest_details",
     "list_storage_volumes", "get_dependency_inventory", "inspect_storage_references",
-    "preflight_guest_deletion",
+    "preflight_guest_deletion", "get_guest_backup_dependencies",
     "list_bridges",
     "list_targets", "get_nodes", "get_node_status", "get_node_time", "get_node_diagnostics",
     "get_node_storage", "get_cluster_join_info", "get_storage", "get_cluster_status",

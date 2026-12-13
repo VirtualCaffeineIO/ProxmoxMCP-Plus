@@ -74,4 +74,4 @@ This catalog contains 69 public upstream tools from the v0.7.8 manifest. It is n
 | `list_bridges` | List Linux/OVS bridges and permitted SDN VNets on a selected node. |
 | `reconcile_job` | Reconcile an uncertain retry with a verified task UPID or explicit confirmation that no task was submitted. |
 
-Conditional tools remain controlled by existing configuration. The candidate adds seven read-only tools. Production exposure and permission checks require a separately authorized deployment; general host shell remains disabled.
+Conditional tools remain controlled by existing configuration. The candidate adds eight read-only tools. Production exposure and permission checks require a separately authorized deployment; general host shell remains disabled.
