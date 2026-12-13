@@ -23,6 +23,7 @@ from .job_models import (
 )
 from .job_persistence import JobPersistence
 from .job_polling import PollCoordinator
+from .job_recovery import plan_recovery
 
 _PROGRESS_RE = re.compile(r"(?P<value>\d{1,3})%")
 _RETRYABLE_STATUSES = {"failed", "cancelled"}
@@ -174,8 +175,19 @@ class JobStore(JobPersistence):
         """Resolve an uncertain submission only with explicit operator evidence."""
         if bool(upid) == confirmed_not_submitted:
             raise ValueError("Provide either a verified UPID or confirmation that no task was submitted")
+        observed = None
+        if upid:
+            observed = self.get_job(job_id)
+            if upid == observed.get("upid"):
+                raise JobConflictError("The previous task cannot prove the outcome of an uncertain retry")
+            evidence = plan_recovery(self.proxmox, observed, upid)
+            if not evidence["identity_verified"] or evidence["action"] == "obtain_submission_evidence":
+                raise JobConflictError("Task identity and remote state must be verified before reconciliation")
         with self._write_transaction():
             record = self._load_record_from_db(job_id)
+            if observed is not None and any(record.as_dict().get(k) != observed.get(k)
+                                            for k in ("upid", "node", "tool_name", "metadata", "updated_at", "status")):
+                raise JobConflictError("Job changed during recovery evidence collection")
             if record.status != "needs_reconciliation":
                 raise JobConflictError("Only uncertain retries may be reconciled")
             if upid:

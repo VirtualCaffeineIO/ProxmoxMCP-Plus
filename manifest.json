@@ -368,7 +368,7 @@
         },
         {
             "name": "reconcile_job",
-            "description": "Reconcile an uncertain retry with a verified task UPID or explicit confirmation that no task was submitted."
+            "description": "Reconcile an uncertain retry with a distinct remotely verified task UPID. MCP no-submission self-attestation is rejected. Never submits a new operation."
         },
         {
             "name": "get_host_capabilities",
@@ -393,6 +393,10 @@
         {
             "name": "inspect_storage_references",
             "description": "Read visible current, pending and snapshot disk references. Lists unverified orphan candidates only; never authorizes deletion."
+        },
+        {
+            "name": "plan_job_recovery",
+            "description": "Read-only job recovery evidence with task identity and remote status verification. Never retries, attaches or approves an operation."
         },
         {
             "name": "get_guest_backup_dependencies",

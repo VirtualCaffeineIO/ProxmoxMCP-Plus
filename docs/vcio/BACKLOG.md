@@ -16,7 +16,7 @@ Every gap has one primary classification: missing MCP tool, insufficient API per
 | VCIO-010 | P0 | approval: Static reusable approval token is not a per-operation grant | configuration restriction | backlog |
 | VCIO-011 | P0 | protection: protected management guest exclusion must survive alias, batch, retry and discovery paths | configuration restriction | partial candidate guard; deployed wrapper overlay still requires private review |
 | VCIO-012 | P0 | permissions: Guest-agent execution requires both audit and guest-agent privileges at its scoped resource | insufficient API permission | verify per deployment; no live permission claims published |
-| VCIO-013 | P0 | recovery: Safe recovery plans after uncertain task submission | missing MCP tool | backlog |
+| VCIO-013 | P0 | recovery: Safe recovery plans after uncertain task submission | missing MCP tool | partial candidate: recovery evidence and strict reconciliation; no automatic replay |
 | VCIO-014 | P1 | storage: ZFS zvol physical allocation and snapshot accounting | unsupported API operation | backlog |
 | VCIO-015 | P1 | storage: ZFS clone origins, snapshot holds, bookmarks and deferred destruction | unsupported API operation | backlog |
 | VCIO-016 | P1 | storage: Shared storage backend identity across standalone targets | missing MCP tool | backlog |

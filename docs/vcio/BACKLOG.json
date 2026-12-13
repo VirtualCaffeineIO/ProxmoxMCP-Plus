@@ -140,7 +140,7 @@
     "preferred_transport_or_endpoint": "Task status/logs + durable UPID/operation receipts + existing job reconciliation",
     "minimum_privilege_or_scope": "Sys.Audit / per-operation privileges",
     "acceptance": "Observe first; never blindly retry delete, restore, resize or migration; fresh approval for a new destructive attempt",
-    "status": "backlog"
+    "status": "partial candidate implemented; read-only recovery evidence and stricter reconciliation; no automatic replay; independent operator attestation and destructive replay approval remain open"
   },
   {
     "id": "VCIO-014",
