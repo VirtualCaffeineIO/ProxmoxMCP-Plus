@@ -5,11 +5,15 @@ from typing import Any, Awaitable, Callable
 from proxmox_mcp.services.tool_registry import ToolRegistryPlugin, approval_context
 from proxmox_mcp.models.tooling import result_succeeded, result_status
 from proxmox_mcp.security.access import authorize_client, client_principal
+from proxmox_mcp.security.protected_resources import enforce_protected_resources, enforce_protected_job
 
 def _log_safe(value: object, max_length: int = 200) -> str:
     return str(value).replace("\r", "").replace("\n", "")[:max_length]
 
 _READ_ONLY_TOOLS = {
+    "get_host_capabilities", "get_effective_permissions", "get_guest_details",
+    "list_storage_volumes", "get_dependency_inventory", "inspect_storage_references",
+    "preflight_guest_deletion",
     "list_bridges",
     "list_targets", "get_nodes", "get_node_status", "get_node_time", "get_node_diagnostics",
     "get_node_storage", "get_cluster_join_info", "get_storage", "get_cluster_status",
@@ -54,6 +58,7 @@ class RegistryPluginBase(ToolRegistryPlugin):
         # Use target-isolated job store; provably same target as readonly/policy check.
         job_store = server.target_job_stores[resolved_target.name]
         job = job_store.get_job(job_id)
+        enforce_protected_job(job)
         operation_name = str(job.get("tool_name") or "")
         authorize_client(server.config.mcp.client_permissions, client_principal(server.config.mcp.transport), operation_name, resolved_target.name)
         if not server.tool_exposure_policy.allows(operation_name):
@@ -83,6 +88,7 @@ class RegistryPluginBase(ToolRegistryPlugin):
         high_risk: bool = False,
     ) -> Callable[..., Any]:
         def wrapped(*args: Any, **kwargs: Any) -> Any:
+            enforce_protected_resources(kwargs)
             start = time.perf_counter()
             success = False
             outcome = "error"
@@ -137,6 +143,7 @@ class RegistryPluginBase(ToolRegistryPlugin):
         high_risk: bool = False,
     ) -> Callable[..., Awaitable[Any]]:
         async def wrapped(*args: Any, **kwargs: Any) -> Any:
+            enforce_protected_resources(kwargs)
             start = time.perf_counter()
             success = False
             outcome = "error"

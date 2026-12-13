@@ -11,6 +11,7 @@ import inspect
 import anyio
 from proxmox_mcp.security.access import authorize_client, client_principal
 from proxmox_mcp.security.resources import validate_segment, validate_guest_id
+from proxmox_mcp.security.protected_resources import enforce_protected_resources
 
 from .tool_catalog import BUILTIN_TOOL_ANNOTATIONS, BUILTIN_TOOL_NAMES
 from .dispatch import DispatchGate
@@ -140,6 +141,7 @@ class ToolRegistry:
             yield
 
     def _authorize(self, tool: str, arguments: dict[str, Any]) -> None:
+        enforce_protected_resources(arguments)
         if self._server is None:
             return
         server = self._server

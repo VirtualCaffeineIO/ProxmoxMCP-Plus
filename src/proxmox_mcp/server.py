@@ -54,6 +54,8 @@ from proxmox_mcp.tools.node import NodeTools
 from proxmox_mcp.tools.snapshots import SnapshotTools
 from proxmox_mcp.tools.storage import StorageTools
 from proxmox_mcp.tools.vm import VMTools
+from proxmox_mcp.tools.inspection import InspectionTools
+from proxmox_mcp.services.inspection_plugin import InspectionToolsPlugin
 
 def _log_safe(value: object, max_length: int = 200) -> str:
     text = str(value).replace("\r", "").replace("\n", "")
@@ -157,6 +159,7 @@ class ProxmoxMCPServer:
             job_store = JobStore(api, sqlite_path=path, target_name=name, legacy_mode=is_single_default, audit_retention_days=self.config.jobs.audit_retention_days, poll_cache_ttl=self.config.jobs.poll_cache_ttl)
             self.target_job_stores[name] = job_store
             self.target_toolsets[name] = SimpleNamespace(
+                inspection_tools=InspectionTools(api, metrics=self.metrics, job_store=job_store),
                 node_tools=NodeTools(api, metrics=self.metrics, job_store=job_store),
                 storage_tools=StorageTools(api, metrics=self.metrics, job_store=job_store),
                 cluster_tools=ClusterTools(api, metrics=self.metrics, job_store=job_store),
@@ -283,6 +286,7 @@ class ProxmoxMCPServer:
 
     def _setup_tools(self) -> None:
         self.tool_registry.add(CoreToolsPlugin())
+        self.tool_registry.add(InspectionToolsPlugin())
         self.tool_registry.add(JobsToolsPlugin())
         self.tool_registry.add(VMToolsPlugin())
         self.tool_registry.add(ContainerToolsPlugin())

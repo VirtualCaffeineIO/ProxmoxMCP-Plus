@@ -1,3 +1,7 @@
+# VirtualCaffeineIO development fork
+
+This fork is based on upstream v0.7.8. The native inspection patch is for review and has not been deployed to the protected MCP host. See [the VCIO assessment and backlog](docs/vcio/ASSESSMENT.md) and [the implementation plan](docs/vcio/IMPLEMENTATION-PLAN.md). Existing upstream documentation follows; production credentials and configuration are never part of this repository.
+
 # ProxmoxMCP-Plus
 
 <!-- mcp-name: io.github.im-xiangda-li/proxmox-mcp-plus -->

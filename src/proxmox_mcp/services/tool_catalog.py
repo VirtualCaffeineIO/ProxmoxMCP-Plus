@@ -7,6 +7,9 @@ from mcp.types import ToolAnnotations
 BUILTIN_TOOL_NAMES = frozenset(
     {
         "list_targets",
+        "get_host_capabilities", "get_effective_permissions", "get_guest_details",
+        "list_storage_volumes", "get_dependency_inventory", "inspect_storage_references",
+        "preflight_guest_deletion",
         "get_nodes",
         "list_bridges",
         "get_node_status",
@@ -100,6 +103,13 @@ def _write(
 BUILTIN_TOOL_ANNOTATIONS: dict[str, ToolAnnotations] = {
     # Read-only queries.
     "list_targets": _read_only(),
+    "get_host_capabilities": _read_only(),
+    "get_effective_permissions": _read_only(),
+    "get_guest_details": _read_only(),
+    "list_storage_volumes": _read_only(),
+    "get_dependency_inventory": _read_only(),
+    "inspect_storage_references": _read_only(),
+    "preflight_guest_deletion": _read_only(),
     "get_nodes": _read_only(),
     "list_bridges": _read_only(),
     "get_node_status": _read_only(),

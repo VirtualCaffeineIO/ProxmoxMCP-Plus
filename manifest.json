@@ -369,6 +369,34 @@
         {
             "name": "reconcile_job",
             "description": "Reconcile an uncertain retry with a verified task UPID or explicit confirmation that no task was submitted."
+        },
+        {
+            "name": "get_host_capabilities",
+            "description": "Read API endpoint version and node status without executing host commands."
+        },
+        {
+            "name": "get_effective_permissions",
+            "description": "Read the authenticated Proxmox API token's effective privileges at an ACL path. Never returns credentials or modifies ACLs."
+        },
+        {
+            "name": "get_guest_details",
+            "description": "Read guest current/pending configuration, status and snapshots. Redacts secret-bearing fields. Protected management guests is rejected."
+        },
+        {
+            "name": "list_storage_volumes",
+            "description": "List storage volumes with backend-provided size/used fields. Does not equate these with physical reclaimable ZFS space."
+        },
+        {
+            "name": "get_dependency_inventory",
+            "description": "Read HA resources, replication, scheduled backup jobs and pool inventory. Missing API access produces explicit incomplete evidence."
+        },
+        {
+            "name": "inspect_storage_references",
+            "description": "Read visible current, pending and snapshot disk references. Lists unverified orphan candidates only; never authorizes deletion."
+        },
+        {
+            "name": "preflight_guest_deletion",
+            "description": "Read-only VM/LXC deletion evidence: stopped/protection state, disks, visible references and dependencies. Fails closed on unknown dependencies and never approves deletion."
         }
     ],
     "keywords": [

@@ -66,6 +66,16 @@ proxmox-config/config.json
 proxmox-config/config.live.json
 *.sqlite3*
 **/config.json
+**/config.live.*
+**/secrets.*
+**/credentials.*
+*.pem
+*.key
+*.p12
+*.pfx
+evidence/local/
+review-artifacts/
+review-test-results.txt
 
 # MCP Bundle artifacts
 *.mcpb
